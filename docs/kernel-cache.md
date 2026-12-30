@@ -4,9 +4,9 @@ The iMac needs a kernel with t2linux's patches. The public NixOS cache doesn't h
 
 | | With the T2 cache | Without it |
 |---|---|---|
-| How | downloaded from `cache.soopy.moe`, run by the maintainer of the T2 kernel package | compiled from source, by you |
+| How | downloaded from [cache.soopy.moe](https://cache.soopy.moe), run by [soopyc](https://github.com/soopyc), who maintains the T2 kernel package | compiled from source, by you |
 | Time | a download | about 30 minutes on an 8-core Ryzen 7 5800X, much longer on the iMac, each time an update changes the kernel |
-| Who you trust | t2linux's patches, **and** whoever holds that cache's key | t2linux's patches |
+| Who you trust | t2linux's patches, **and** soopyc, who holds that cache's key | t2linux's patches |
 | Good for | most people, and anyone with only the iMac | anyone with a faster NixOS computer, or who prefers less trust |
 
 ## What trusting the cache means

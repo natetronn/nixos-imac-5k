@@ -6,8 +6,8 @@
     type = lib.types.bool;
     default = true;
     description = ''
-      Download the T2 kernel from the T2 community's cache when it has the right version. Off: the kernel is compiled,
-      and packages signed with that cache's key are not accepted. See docs/kernel-cache.md.
+      Download the T2 kernel from soopyc's cache (cache.soopy.moe) when it has the right version. Off: the kernel is
+      compiled, and packages signed with that cache's key are not accepted. See docs/kernel-cache.md.
     '';
   };
 
@@ -20,7 +20,7 @@
     hardware.apple-t2.firmware.enable = lib.mkDefault true;
     hardware.enableRedistributableFirmware = lib.mkDefault true;
 
-    # The T2 community's cache
+    # The cache with T2 kernels, run by soopyc, who also maintains the kernel package in nixos-hardware
     nix.settings = lib.mkIf config.imac5k.t2Cache {
       substituters = [ "https://cache.soopy.moe" ];
       trusted-public-keys = [ "cache.soopy.moe-1:0RZVsQeR+GOh0VQI9rvnHz55nVXkFardDqfm4+afjPo=" ];

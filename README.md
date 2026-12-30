@@ -84,7 +84,7 @@ Either way:
 
 - nixos-hardware's `apple-t2` module is part of it, so don't import that a second time.
 - It expects Plasma, and `nixpkgs.config.allowUnfree = true` for Apple's Wi-Fi firmware.
-- It trusts the T2 community's cache, unless you set `imac5k.t2Cache = false` ([what that means](docs/kernel-cache.md)).
+- It trusts [soopyc's cache](https://cache.soopy.moe) of T2 kernels, unless you set `imac5k.t2Cache = false` ([what that means](docs/kernel-cache.md)).
 - It sets up the Limine boot loader. To keep your own, set `imac5k.boot.limine = false`.
 - With another nixpkgs than the one in this repo's `flake.lock`, the cache may not have your kernel, and the KWin patches need
   KWin 6.8.
@@ -93,8 +93,10 @@ All the switches: [docs/fixes.md](docs/fixes.md).
 
 ## Credits
 
-- [t2linux](https://t2linux.org) for the kernel patches, the [installer](https://github.com/t2linux/nixos-t2-iso), the
-  cache and the [wiki](https://wiki.t2linux.org/distributions/nixos/home/), which this guide builds on
+- [t2linux](https://t2linux.org) for the kernel patches, the [installer](https://github.com/t2linux/nixos-t2-iso) and the
+  [wiki](https://wiki.t2linux.org/distributions/nixos/home/), which this guide builds on
+- [soopyc](https://github.com/soopyc) for the [binary cache](https://cache.soopy.moe) with ready-made T2 kernels, and for maintaining
+  the T2 kernel package in nixos-hardware
 - [nixos-hardware](https://github.com/NixOS/nixos-hardware/tree/master/apple/t2) for the `apple-t2` module
 - Xaver Hugl for KWin's [tiled display support](https://invent.kde.org/plasma/kwin/-/merge_requests/1174)
 - [deqrocks/t2bce](https://github.com/deqrocks/t2bce) for the T2 driver and sound files
