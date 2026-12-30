@@ -15,7 +15,8 @@ gets the fixes from your copy, and its updates straight from NixOS. I may improv
 |---|---|
 | In daily use on | one iMac20,1: Core i5-10500, 8 GB, Radeon Pro 5300, since December 2026 |
 | Tested here | the starter config and all the switches build with the versions in `flake.lock` |
-| Tested in a virtual machine | the partitioning, formatting and installing from the guide: Apple's partitions stay unchanged, and it starts up to the login screen |
+| Tested in a virtual machine | the partitioning, formatting and installing from the guide, with Apple's partitions left unchanged. Starting the T2 kernel from the Limine menu, and logging in to the Plasma desktop |
+| Can't be tested there | what needs the real hardware: Apple's boot menu and Secure Boot settings, the T2 chip, Wi-Fi and Bluetooth, sound, the GPU and the 5K display. The fixes for these come from the iMac above, where they work |
 | Not tested | the whole guide from start to finish on a real iMac. It was put together afterwards, from that iMac's setup and t2linux's guide |
 | Other models | an iMac20,2, or a 20,1 with another Radeon Pro, may need changes. Older 5K iMacs have no T2 chip: this isn't for them |
 
