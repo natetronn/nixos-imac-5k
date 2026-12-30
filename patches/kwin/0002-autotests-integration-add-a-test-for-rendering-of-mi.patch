@@ -1,0 +1,165 @@
+From bb109e0acd6e3db768ba49bcb993ba66507385be Mon Sep 17 00:00:00 2001
+From: Xaver Hugl <xaver.hugl@kde.org>
+Date: Wed, 26 Nov 2025 20:35:58 +0100
+Subject: [PATCH 2/3] autotests/integration: add a test for rendering of
+ mirrored displays
+
+(cherry picked from commit 9a1b6ddd49359dd7a48a7c7a5bcee085e7fe824f)
+---
+ autotests/integration/outputchanges_test.cpp | 94 ++++++++++++++++++++
+ src/backends/virtual/virtual_output.h        |  2 +-
+ 2 files changed, 95 insertions(+), 1 deletion(-)
+
+diff --git a/autotests/integration/outputchanges_test.cpp b/autotests/integration/outputchanges_test.cpp
+index 4ad7bd3802..e4b46113ec 100644
+--- a/autotests/integration/outputchanges_test.cpp
++++ b/autotests/integration/outputchanges_test.cpp
+@@ -7,10 +7,14 @@
+ #include "kwin_wayland_test.h"
+ 
+ #include "backends/virtual/virtual_backend.h"
++#include "backends/virtual/virtual_egl_backend.h"
++#include "backends/virtual/virtual_output.h"
+ #include "core/output.h"
+ #include "core/outputbackend.h"
+ #include "core/outputconfiguration.h"
+ #include "core/session.h"
++#include "opengl/gltexture.h"
++#include "effect/effecthandler.h"
+ #include "outputconfigurationstore.h"
+ #include "pointer_input.h"
+ #include "tiles/tilemanager.h"
+@@ -38,6 +42,13 @@ using namespace std::chrono_literals;
+ namespace KWin
+ {
+ 
++// KWin 6.8 has no VirtualLayer::download(), read back the EGL layer's texture instead
++static QImage downloadLayer(VirtualEglLayer *layer)
++{
++    GLTexture *texture = layer->texture();
++    return texture ? texture->toImage() : QImage();
++}
++
+ enum class DeviceType {
+     Desktop,
+     Laptop,
+@@ -151,6 +162,8 @@ private Q_SLOTS:
+ 
+     void testMirroring_data();
+     void testMirroring();
++    void testMirrorNormalDisplay_data();
++    void testMirrorNormalDisplay();
+ 
+     void testAutoBrightness();
+     void testPerOutputDesktopsOutputToggle();
+@@ -175,6 +188,10 @@ void OutputChangesTest::initTestCase()
+     QCOMPARE(outputs.count(), 2);
+     QCOMPARE(outputs[0]->geometry(), Rect(0, 0, 1280, 1024));
+     QCOMPARE(outputs[1]->geometry(), Rect(1280, 0, 1280, 1024));
++
++    // make sure open/close effects don't get in the way
++    // of image comparisons
++    effects->unloadAllEffects();
+ }
+ 
+ void OutputChangesTest::init()
+@@ -2376,6 +2393,83 @@ void OutputChangesTest::testMirroring()
+     input()->removeInputDevice(&lidSwitch);
+ }
+ 
++void OutputChangesTest::testMirrorNormalDisplay_data()
++{
++    QTest::addColumn<QSize>("dstSize");
++    QTest::addColumn<QSize>("sourceSize");
++    QTest::addColumn<QPoint>("windowPosition");
++    QTest::addColumn<QPoint>("mirrorOffset");
++
++    QTest::addRow("narrow") << QSize(400, 200) << QSize(200, 200) << QPoint(50, 50) << QPoint(100, 0);
++    QTest::addRow("same") << QSize(400, 200) << QSize(400, 200) << QPoint(150, 50) << QPoint(0, 0);
++    QTest::addRow("wide") << QSize(400, 200) << QSize(400, 100) << QPoint(100, 50) << QPoint(0, 50);
++}
++
++void OutputChangesTest::testMirrorNormalDisplay()
++{
++    QFETCH(QSize, dstSize);
++    QFETCH(QSize, sourceSize);
++    QFETCH(QPoint, windowPosition);
++    QFETCH(QPoint, mirrorOffset);
++
++    Test::setOutputConfig({
++        Test::OutputInfo{
++            .geometry = Rect(QPoint(), sourceSize),
++            .connectorName = "src",
++        },
++        Test::OutputInfo{
++            .geometry = Rect(QPoint(), dstSize),
++            .connectorName = "dst",
++        },
++    });
++
++    const auto backendOutputs = kwinApp()->outputBackend()->outputs();
++
++    {
++        OutputConfiguration cfg;
++        cfg.changeSet(backendOutputs[1])->replicationSource = backendOutputs[0]->uuid();
++        QVERIFY(workspace()->applyOutputConfiguration(cfg));
++    }
++    const auto logicalOutputs = workspace()->outputs();
++    QCOMPARE(logicalOutputs.size(), 1);
++    QCOMPARE(logicalOutputs[0]->backendOutput(), backendOutputs[0]);
++
++    Cursors::self()->hideCursor();
++
++    Test::XdgToplevelWindow window;
++    QVERIFY(window.show(QSize(100, 50), Qt::white));
++    window.m_window->move(windowPosition);
++    QVERIFY(window.presentWait());
++
++    const auto mirrorLayer = static_cast<VirtualEglLayer *>(static_cast<VirtualOutput *>(backendOutputs[1])->outputLayer());
++    const QImage mirror = downloadLayer(mirrorLayer);
++    const Rect geom = window.m_window->frameGeometry().rounded();
++
++    const auto white = qRgb(255, 255, 255);
++    // KWin 6.8's virtual output layer is XRGB8888, so cleared pixels read back as opaque black
++    const auto transparent = qRgb(0, 0, 0);
++
++    const auto topLeftInside = geom.topLeft() + mirrorOffset;
++    QCOMPARE(mirror.pixel(topLeftInside - QPoint(0, 0)), white);
++    QCOMPARE(mirror.pixel(topLeftInside - QPoint(1, 0)), transparent);
++    QCOMPARE(mirror.pixel(topLeftInside - QPoint(0, 1)), transparent);
++
++    const auto bottomLeftInside = geom.bottomLeft() - QPoint(0, 1) + mirrorOffset;
++    QCOMPARE(mirror.pixel(bottomLeftInside - QPoint(0, 0)), white);
++    QCOMPARE(mirror.pixel(bottomLeftInside - QPoint(1, 0)), transparent);
++    QCOMPARE(mirror.pixel(bottomLeftInside + QPoint(0, 1)), transparent);
++
++    const auto topRightInside = geom.topRight() - QPoint(1, 0) + mirrorOffset;
++    QCOMPARE(mirror.pixel(topRightInside - QPoint(0, 0)), white);
++    QCOMPARE(mirror.pixel(topRightInside + QPoint(1, 0)), transparent);
++    QCOMPARE(mirror.pixel(topRightInside - QPoint(0, 1)), transparent);
++
++    const auto bottomRightInside = geom.bottomRight() - QPoint(1, 1) + mirrorOffset;
++    QCOMPARE(mirror.pixel(bottomRightInside - QPoint(0, 0)), white);
++    QCOMPARE(mirror.pixel(bottomRightInside + QPoint(1, 0)), transparent);
++    QCOMPARE(mirror.pixel(bottomRightInside + QPoint(0, 1)), transparent);
++}
++
+ #define COMPARE_RANGE(expression, value, uncertainty) \
+     QCOMPARE_GE(expression, value - uncertainty);     \
+     QCOMPARE_LE(expression, value + uncertainty);
+diff --git a/src/backends/virtual/virtual_output.h b/src/backends/virtual/virtual_output.h
+index 52d9b542d4..3189945d7a 100644
+--- a/src/backends/virtual/virtual_output.h
++++ b/src/backends/virtual/virtual_output.h
+@@ -19,7 +19,7 @@ class VsyncSource;
+ class VirtualBackend;
+ class OutputFrame;
+ 
+-class VirtualOutput : public BackendOutput
++class KWIN_EXPORT VirtualOutput : public BackendOutput
+ {
+     Q_OBJECT
+ 
+-- 
+2.56.1
+
