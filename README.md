@@ -17,12 +17,13 @@ gets the fixes from your copy, and its updates straight from NixOS. I may improv
 | Tested here | the starter config and all the switches build with the versions in `flake.lock` |
 | Tested in a virtual machine | the partitioning, formatting and installing from the guide, with Apple's partitions left unchanged. Starting the T2 kernel from the Limine menu, and logging in to the Plasma desktop |
 | Can't be tested there | what needs the real hardware: Apple's boot menu and Secure Boot settings, the T2 chip, Wi-Fi and Bluetooth, sound, the GPU and the 5K display. The fixes for these come from the iMac above, where they work |
+| On trial | the newer [7.3 kernel](docs/kernel-cache.md#the-73-kernel-on-trial), off unless you turn it on. Since 2026-12-30 on the iMac above |
 | Not tested | the whole guide from start to finish on a real iMac. It was put together afterwards, from that iMac's setup and t2linux's guide |
 | Other models | an iMac20,2, or a 20,1 with another Radeon Pro, may need changes. Older 5K iMacs have no T2 chip: this isn't for them |
 
 If you follow the guide and something is different, please open an issue.
 
-**Works:** 5K, Wi-Fi, Bluetooth, speakers, headphones, the GPU.
+**Works:** 5K, Wi-Fi, Bluetooth, speakers (also with [macOS's own tuning](docs/fixes.md#tuned-speakers)), headphones, the GPU.
 **Doesn't:** sleep (turned off here), and fast scrolling can show a [tear down the middle of the screen](docs/5k-display.md#the-tear).
 
 ## The guide
@@ -101,8 +102,11 @@ All the switches: [docs/fixes.md](docs/fixes.md).
 - [nixos-hardware](https://github.com/NixOS/nixos-hardware/tree/master/apple/t2) for the `apple-t2` module
 - Xaver Hugl for KWin's [tiled display support](https://invent.kde.org/plasma/kwin/-/merge_requests/1174)
 - [deqrocks/t2bce](https://github.com/deqrocks/t2bce) for the T2 driver and sound files
+- [KaiT2en](https://kait2en.org) (André Eikmeyer) for the iMac20,1's speaker tuning
+- [kfiz](https://github.com/kfiz) for the [draft](https://github.com/NixOS/nixos-hardware/pull/2136) that the 7.3 kernel comes from
 
 ## License
 
 MIT, except the patches in `patches/kwin`, which are under the licenses of the KWin files they change
-([details](patches/kwin/README.md)).
+([details](patches/kwin/README.md)). The speaker tuning isn't in this repo: it is downloaded from KaiT2en while building, and is under
+the GPL (version 3 or later).

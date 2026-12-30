@@ -39,6 +39,7 @@
           imac5k.display.joinHalves = lib.mkForce true;
           imac5k.appleKeyboard = { enable = true; address = "00:00:00:00:00:00"; };
           imac5k.audio.bluetoothTakesOver = true;
+          imac5k.kernel73 = true;
           imac5k.wired = { wifiOffWhenPluggedIn = true; wakeOnLan = true; };
         });
       };

@@ -11,7 +11,7 @@ journalctl -b -1 -k | grep amdgpu
 
 `SMU: I'm not done with your previous command` is the known fault of this card
 ([t2linux issue 743](https://github.com/t2linux/wiki/issues/743)). The kernel this module uses has a fix for it. Check with
-`uname -r` that you are on that kernel.
+`uname -r` that you are on that kernel. With `imac5k.kernel73` on, choose `kernel-7-2` in the boot menu instead, and please open an issue.
 
 ## It went wrong after a change
 
@@ -55,6 +55,20 @@ If a cable is plugged in and `wifiOffWhenPluggedIn` is on, that is why. Otherwis
 
 ```sh
 journalctl -b -k | grep brcmfmac
+```
+
+## Tuned Speakers is missing, or silent
+
+Choose the plain speakers in the volume menu: they don't depend on it. If it is missing, look for the reason:
+
+```sh
+journalctl --user -b -u pipewire | grep -i filter
+```
+
+If it is there but silent, it may not find the speakers. This should list `alsa_output.hw_Audio_0`:
+
+```sh
+pw-dump | grep hw_Audio
 ```
 
 ## No sound, or crackling

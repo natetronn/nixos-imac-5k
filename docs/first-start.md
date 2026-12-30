@@ -8,6 +8,9 @@ upgrade can set the default back to macOS; do the same again.
 The menu that follows is Limine. It lists the system and its earlier versions, to go back to after a change that went wrong. Each
 has an extra entry, `no-gpu`: slow, but it gives a picture if the graphics card doesn't start.
 
+The menu waits five seconds. After a full shutdown a Bluetooth keyboard may not be connected in time to choose something: use one with a
+cable.
+
 macOS isn't in Limine's menu. It is in Apple's, under Option.
 
 ## What to expect

@@ -3,10 +3,12 @@
 {
   imports = [
     ./t2.nix
+    ./kernel-7-3.nix
     ./boot.nix
     ./gpu.nix
     ./display.nix
     ./audio.nix
+    ./tuned-speakers.nix
     ./no-sleep.nix
     ./login-screen.nix
     ./apple-keyboard.nix

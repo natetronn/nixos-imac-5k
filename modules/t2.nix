@@ -13,7 +13,7 @@
 
   config = {
     # t2linux's newer kernel series. Its patches include 5K support for this iMac (7003) and the fix for the Radeon Pro
-    # 5300 sometimes failing to start at boot (6001); the "stable" series has neither.
+    # 5300 sometimes failing to start at boot (6001); the "stable" series has neither. (./kernel-7-3.nix has a newer one)
     hardware.apple-t2.kernelChannel = lib.mkDefault "latest";
 
     # Wi-Fi and Bluetooth firmware, taken from Apple's macOS recovery image, which is downloaded while building

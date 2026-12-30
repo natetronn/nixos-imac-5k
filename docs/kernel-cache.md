@@ -5,7 +5,7 @@ The iMac needs a kernel with t2linux's patches. The public NixOS cache doesn't h
 | | With the T2 cache | Without it |
 |---|---|---|
 | How | downloaded from [cache.soopy.moe](https://cache.soopy.moe), run by [soopyc](https://github.com/soopyc), who maintains the T2 kernel package | compiled from source, by you |
-| Time | a download | about 30 minutes on an 8-core Ryzen 7 5800X, much longer on the iMac, each time an update changes the kernel |
+| Time | a download | up to an hour on an 8-core Ryzen 7 5800X, much longer on the iMac, each time an update changes the kernel |
 | Who you trust | t2linux's patches, **and** soopyc, who holds that cache's key | t2linux's patches |
 | Good for | most people, and anyone with only the iMac | anyone with a faster NixOS computer, or who prefers less trust |
 
@@ -46,6 +46,37 @@ After that, `nixos-rebuild switch` compiles the kernel when an update changes it
 [Build on a faster computer](make-it-yours.md#build-on-a-faster-computer).
 
 A kernel already downloaded from the cache stays in use until an update changes the kernel.
+
+## The 7.3 kernel, on trial
+
+The kernel this module uses is 7.2.9. A newer one, 7.3.11, is there to try:
+
+```nix
+imac5k.kernel73 = true;
+```
+
+What is better: the GPU's speed adjusts itself, instead of being held at the top. On 7.2 it can't, because of a patch that 7.3 no longer has.
+
+What to know first:
+
+- **It is compiled**, also with the cache on: the cache doesn't have it (checked 2026-12-30). That takes up to an hour on a fast
+  computer and very long on the iMac, so [use another computer](make-it-yours.md#build-on-a-faster-computer) if you can. Don't turn it on
+  for the install.
+- **It comes from a draft** for nixos-hardware ([pull request 2136](https://github.com/NixOS/nixos-hardware/pull/2136)), pinned to one
+  version, so it gets no updates here until nixos-hardware has 7.3.
+- **The dropped patch was also a fix** for the GPU sometimes failing to start, with a dark screen. The 5K patch should prevent that
+  now. On the iMac this repo comes from, the first two cold starts were good; that is too few to be sure.
+
+Your usual kernel stays in the boot menu as `kernel-7-2`. After turning 7.3 on, shut the iMac down, turn it on again, and check:
+
+```sh
+uname -r                                        # 7.3.11
+journalctl -k -b | grep -i smu                  # "SMU is initialized successfully!"
+cat /sys/class/drm/card*/device/pp_dpm_sclk     # while scrolling, the * is above 300 MHz at busy moments
+```
+
+Do that for several cold starts before you rely on it. If the screen stays dark, turn the iMac off and on again, and choose
+`kernel-7-2`.
 
 ## Installing without the cache
 
